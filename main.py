@@ -2,12 +2,9 @@ import os
 import time
 import logging
 import signal
-from http.client import HTTPConnection
 
 from wannabe import wannabe
 from maillist import maillist
-
-HTTPConnection.debuglevel = 1
 
 logging.basicConfig(format='%(asctime)s %(message)s')
 
