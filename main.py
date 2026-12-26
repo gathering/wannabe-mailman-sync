@@ -1,4 +1,5 @@
 import os
+import sys
 import time
 import logging
 import signal
@@ -17,6 +18,19 @@ requests_log.propagate = True
 
 logger.debug("started...")
 
+
+def handle_timeout(signum, frame):
+    logger.error("Run is taking too long, exit")
+    raise Exception("end of time")
+
+
+signal.signal(signal.SIGALRM, handle_timeout)
+# Without this, Kubernetes waits 30 seconds and then kills it
+signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(0))
+
+# Connecting has a time limit too, and each run sets its own
+signal.alarm(60)
+
 # Connect to Wannabe
 wannabe = wannabe(
     event_id=os.environ.get('EVENT_ID'),
@@ -32,12 +46,6 @@ maillist = maillist(
     rest_password=os.environ.get('MAILMAN_REST_PASSWORD'),
     domain=os.environ.get('DOMAIN')
 )
-
-def handle_timeout(signum, frame):
-     logger.error("Run is taking to long, exit")
-     raise Exception("end of time")
-
-signal.signal(signal.SIGALRM, handle_timeout)
 
 running = True
 while running:
@@ -63,5 +71,6 @@ while running:
             logger.error("Failed to sync members")
 
     # Stop timer
-    logger.info("Sync finished: ".format(signal.alarm(0)))
+    signal.alarm(0)
+    logger.info("Sync finished")
     time.sleep(600)

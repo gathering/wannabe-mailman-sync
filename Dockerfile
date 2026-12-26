@@ -1,8 +1,17 @@
-FROM python:3.11-alpine
+FROM python:3.14-alpine
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
-COPY . .
-RUN apk update && apk upgrade && apk add --no-cache git
-RUN python -m pip install -r requirements.txt && python -m pip install git+https://gitlab.com/mailman/mailmanclient
 
-CMD ["python3", "main.py"]
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY *.py ./
+
+RUN addgroup --system --gid 1001 app-user && \
+    adduser --system --uid 1001 --ingroup app-user app-user
+USER 1001
+
+CMD ["python", "main.py"]
