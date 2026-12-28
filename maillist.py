@@ -39,7 +39,7 @@ class maillist(object):
             members.append(member.address.email.lower())
         return members
 
-    def sync_members(self, list_fqdn, wannabe_members):
+    def sync_members(self, list_fqdn, wannabe_members, remove=True):
         members = self.get_list_members(list_fqdn)
         list = self.client.get_list(list_fqdn)
 
@@ -48,7 +48,7 @@ class maillist(object):
             self.logger.info('Will add users to {}'.format(list_fqdn))
             self.logger.info(str(todo_add))
 
-        todo_remove = set(members) - set(wannabe_members)
+        todo_remove = set(members) - set(wannabe_members) if remove else set()
         if len(todo_remove) > 0:
             self.logger.info('Will remove users from {}'.format(list_fqdn))
             self.logger.info(str(todo_remove))

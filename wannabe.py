@@ -26,7 +26,7 @@ class wannabe(object):
             'client_id': self.client_id,
             'grant_type': 'client_credentials'
         }
-        r = requests.post(self.token_url, data=payload)
+        r = requests.post(self.token_url, data=payload, timeout=(5, 30))
         if(r.status_code != 200):
             self.logger.error(
                 "Failed to login to Wannabe. Got status code: {}"
@@ -77,11 +77,13 @@ class wannabe(object):
         return wb_maillist
 
     def get_members_of_list(self, list):
-        recipients = self.request(
+        answer = self.request(
             'GET', 'communication/lists/{}/recipients'.format(list['id'])
-        )['values']
+        )
         members = []
-        for data in recipients:
+        for data in answer['values']:
             user_email = re.sub(r'(\+.*?)(?=\@)', '', data['email'].lower())
             members.append(user_email)
-        return members
+        # Wannabe could not look up everyone right now, so those who are missing
+        # may still belong on the list
+        return members, not answer.get('incomplete', False)
