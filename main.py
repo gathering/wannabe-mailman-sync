@@ -62,8 +62,15 @@ while running:
             maillist.create_list(list=list)
 
     for list in wb_maillist.values():
-        wb_members = wannabe.get_members_of_list(list)
-        if maillist.sync_members(list['identifier'], wb_members) is True:
+        wb_members, complete = wannabe.get_members_of_list(list)
+        if not complete:
+            logger.warning(
+                "Wannabe could not look up everyone on {}, will not remove "
+                "anyone this time".format(list['identifier'])
+            )
+        if maillist.sync_members(
+            list['identifier'], wb_members, remove=complete
+        ) is True:
             logger.info(
                 "List {} synced successfully".format(list['identifier'])
             )
