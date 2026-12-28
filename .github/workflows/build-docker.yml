@@ -9,6 +9,10 @@ on:
 env:
   IMAGE_NAME: wannabe5-mailman-sync
 
+# Builds of main one at a time, so that an older one is never published last
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
 jobs:
   push:
     permissions:

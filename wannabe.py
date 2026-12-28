@@ -26,7 +26,7 @@ class wannabe(object):
             'client_id': self.client_id,
             'grant_type': 'client_credentials'
         }
-        r = requests.post(self.token_url, data=payload)
+        r = requests.post(self.token_url, data=payload, timeout=(5, 30))
         if(r.status_code != 200):
             self.logger.error(
                 "Failed to login to Wannabe. Got status code: {}"
